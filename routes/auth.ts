@@ -1,28 +1,73 @@
 import express from "express";
 import { Statement } from "bun:sqlite";
+import bcrypt from "bcrypt";
 import * as jose from "jose"
 import db from "../db";
+import ENV from "../ENV";
 
 const auth = express.Router();
+const SECRET = ENV.SECRET;
+const salt_factor = 12;
 
-/* curl localhost:3000/auth -d '{"user": "test", "pass": "testpass"}' -H "Content-Type: application/json" */
+/* curl localhost:3000/auth -d '{"user": "test", "pwd": "testpass"}' -H "Content-Type: application/json" */
 auth.post("/", (req, res) => {
     console.log(req.body);
     res.end();
-})
+});
 
-auth.get("/test", (req, res) => {
+auth.get("/getall", (req, res) => {
     const stmt: Statement = db.database.query("SELECT * FROM users;");
     const db_res = stmt.all();
     res.json({ "status": 200, "res": db_res });
-})
+});
 
-/* curl localhost:3000/auth/test -d '{"user": "test", "pwdhash": "testpass"}' -H "Content-Type: application/json" */
-auth.post("/test", (req, res) => {
-    const stmt: Statement = db.database.prepare("INSERT INTO users (user, pwdhash) VALUES (?, ?);");
-    const db_res = stmt.run(req.body.user, req.body.pwdhash);
-    res.json({ "status": 200, "res": db_res });
-})
+/* curl localhost:3000/auth/test -d '{"user": "test", "pwd": "testpass"}' -H "Content-Type: application/json" */
+auth.post("/register", (req, res) => {
+    const user: string = req.body.user ?? "null";
+    const pwd: string = req.body.pwd ?? "null";
+
+    // Ensure valid user/pwd
+    if(user == "null") {
+        res.json({ "status": 401, "message": "Enter valid user!" });
+    } else if(pwd == "null") {
+        res.json({ "status": 401, "message": "Enter valid pwd!" });
+    }
+
+    // Generate salt for user
+    const salt: string = bcrypt.genSaltSync(salt_factor);
+    const pwd_hash: string = bcrypt.hashSync(pwd, salt);
+
+    // Insert user into database
+    const stmt: Statement = db.database.prepare("INSERT INTO users (user, pwdhash, salt) VALUES (?, ?, ?);");
+    const db_res = stmt.run(user, pwd_hash, salt);
+    res.json({ "status": 201, "res": db_res });
+});
+
+auth.post("/login", (req, res) => {
+    const user: string = req.body.user ?? "null";
+    const pwd: string = req.body.pwd ?? "null";
+
+    // Ensure valid user/pwd
+    if(user == "null") {
+        res.json({ "status": 401, "message": "Enter valid user!" });
+    } else if(pwd == "null") {
+        res.json({ "status": 401, "message": "Enter valid pwd!" });
+    }
+    
+    // Get password + salt for user from database
+    const stmt: Statement = db.database.query("SELECT pwdhash, salt FROM users WHERE user=?;");
+    const db_res = stmt.get(user) as { pwdhash: string, salt: string };
+
+    // Generate password hash from received pwd + user's salt
+    const pwd_hash: string = bcrypt.hashSync(pwd, db_res.salt);
+
+    // Verify password hash is correct
+    if(pwd_hash != (db_res.pwdhash)!) {
+        res.json({ "status": 401 });
+    } else {
+        res.json({ "status": 200 });
+    }
+});
 
 // Symmetric encryption
 // const secret = crypto.randomBytes(32)
