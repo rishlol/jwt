@@ -64,9 +64,17 @@ auth.post("/login", (req, res) => {
     // Verify password hash is correct
     if(pwd_hash != (db_res.pwdhash)!) {
         res.json({ "status": 401 });
-    } else {
-        res.json({ "status": 200 });
     }
+
+    // Create jwt token
+    let claims: jose.JWTPayload = {
+        "iss": req.ip,
+    }
+    const jwt = new jose.SignJWT(claims)
+        .setProtectedHeader({ "alg": "HS256" })
+        .setExpirationTime("2h")
+        .sign(Uint8Array.from(Buffer.from(SECRET!, "base64")))
+    res.json({ "status": 200, "token": jwt });
 });
 
 // Symmetric encryption
