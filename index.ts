@@ -1,4 +1,3 @@
-import * as jose from "jose"
 import dotenv from "dotenv";
 import express from "express";
 import auth from "./routes/auth";
@@ -22,18 +21,3 @@ app.get("/", (req, res) => {
 app.listen(PORT, () => {
     console.log(`listening on port ${PORT}`);
 });
-
-// Symmetric encryption
-// const secret = crypto.randomBytes(32)
-// const alg: string = "HS256"
-// let claims: jose.JWTPayload = {
-//     "iss": "http://localhost:3000",
-// }
-// const jwt = await new jose.SignJWT(claims)
-//     .setProtectedHeader({ "alg": alg })
-//     .setExpirationTime("2h")
-//     .sign(secret)
-// console.log(jwt)
-
-// const verf = await jose.jwtVerify(jwt, secret)
-// console.log(verf)
