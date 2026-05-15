@@ -1,25 +1,23 @@
 import * as jose from "jose"
 import dotenv from "dotenv";
 import express from "express";
+import auth from "./routes/auth";
 
 dotenv.config();
 
-const SECRET = process.env.SECRET ?? `8AAbvQnkJt/wMtcJMJiqalUifCtmkWS1FZJS2aZBTn4="`
+// CREATE TABLE users ( user text primary key, pwdhash text not null);
+
+const SECRET = process.env.SECRET ?? null
 const PORT = 3000;
+
 const app = express();
 
 app.use(express.json());
+app.use("/auth", auth);
 
-app.get("/", (req, res, next) => {
+app.get("/", (req, res) => {
     res.json({ "message": "Root working..." });
-    next();
 });
-
-/* curl localhost:3000/auth -d '{"user": "test", "pass": "testpass"}' -H "Content-Type: application/json" */
-app.post("/auth", (req, res) => {
-    console.log(req.body);
-    res.end();
-})
 
 app.listen(PORT, () => {
     console.log(`listening on port ${PORT}`);
