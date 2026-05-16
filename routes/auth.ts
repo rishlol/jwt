@@ -6,13 +6,13 @@ import db from "../db";
 import ENV from "../ENV";
 
 const auth = express.Router();
-const SECRET = ENV.SECRET;
+const SECRET = Uint8Array.from(Buffer.from(ENV.SECRET!, "base64"));
 const salt_factor = 12;
 
 /* curl localhost:3000/auth -d '{"user": "test", "pwd": "testpass"}' -H "Content-Type: application/json" */
 auth.post("/", (req, res) => {
     console.log(req.body);
-    res.end();
+    res.json({ "message": "Auth working..." });
 });
 
 auth.get("/getall", (req, res) => {
@@ -28,10 +28,15 @@ auth.post("/register", (req, res) => {
 
     // Ensure valid user/pwd
     if(user == "null") {
-        res.json({ "status": 401, "message": "Enter valid user!" });
+        return res.json({ "status": 401, "message": "Enter valid user!" });
     } else if(pwd == "null") {
-        res.json({ "status": 401, "message": "Enter valid pwd!" });
+        return res.json({ "status": 401, "message": "Enter valid pwd!" });
     }
+
+    // Check if user already exists
+    const unique_user: Statement = db.database.query("SELECT user from users where user = ?;");
+    if((unique_user.get(user) as { "user": string }))
+        return res.json({ "status": 402, "message": "Username taken!" })
 
     // Generate salt for user
     const salt: string = bcrypt.genSaltSync(salt_factor);
@@ -43,15 +48,15 @@ auth.post("/register", (req, res) => {
     res.json({ "status": 201, "res": db_res });
 });
 
-auth.post("/login", (req, res) => {
+auth.post("/login", async (req, res) => {
     const user: string = req.body.user ?? "null";
     const pwd: string = req.body.pwd ?? "null";
 
     // Ensure valid user/pwd
     if(user == "null") {
-        res.json({ "status": 401, "message": "Enter valid user!" });
+        return res.json({ "status": 401, "message": "Enter valid user!" });
     } else if(pwd == "null") {
-        res.json({ "status": 401, "message": "Enter valid pwd!" });
+        return res.json({ "status": 401, "message": "Enter valid pwd!" });
     }
     
     // Get password + salt for user from database
@@ -63,33 +68,18 @@ auth.post("/login", (req, res) => {
 
     // Verify password hash is correct
     if(pwd_hash != (db_res.pwdhash)!) {
-        res.json({ "status": 401 });
+        return res.json({ "status": 401 });
     }
 
     // Create jwt token
     let claims: jose.JWTPayload = {
         "iss": req.ip,
     }
-    const jwt = new jose.SignJWT(claims)
+    const jwt = await new jose.SignJWT(claims)
         .setProtectedHeader({ "alg": "HS256" })
         .setExpirationTime("2h")
-        .sign(Uint8Array.from(Buffer.from(SECRET!, "base64")))
+        .sign(SECRET)
     res.json({ "status": 200, "token": jwt });
 });
-
-// Symmetric encryption
-// const secret = crypto.randomBytes(32)
-// const alg: string = "HS256"
-// let claims: jose.JWTPayload = {
-//     "iss": "http://localhost:3000",
-// }
-// const jwt = await new jose.SignJWT(claims)
-//     .setProtectedHeader({ "alg": alg })
-//     .setExpirationTime("2h")
-//     .sign(secret)
-// console.log(jwt)
-
-// const verf = await jose.jwtVerify(jwt, secret)
-// console.log(verf)
 
 export default auth;
