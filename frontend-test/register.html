@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register – AuthTest</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav>
+    <a class="logo" href="/">&#128274; AuthTest</a>
+    <div class="nav-links">
+      <a class="nav-btn" href="/login">Login</a>
+      <a class="nav-btn primary" href="/register">Register</a>
+    </div>
+  </nav>
+
+  <div class="auth-wrap">
+    <div class="card">
+      <h2>Create an account</h2>
+      <form id="register-form">
+        <div class="field">
+          <label for="user">Username</label>
+          <input id="user" type="text" name="user" placeholder="johndoe" required />
+        </div>
+        <div class="field">
+          <label for="pwd">Password</label>
+          <input id="pwd" type="password" name="pwd" placeholder="••••••••" required />
+        </div>
+        <button class="btn-submit" type="submit">Register</button>
+      </form>
+      <div class="status" id="status"></div>
+      <div class="card-footer">
+        Already have an account? <a href="/login">Login</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    redirectIfAuthed();
+
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("status");
+      status.className = "status";
+      status.textContent = "Creating account...";
+      try {
+        const json = await post("register", Object.fromEntries(new FormData(e.target)));
+        if (json.status === 201) {
+          if (json.token) setToken(json.token);
+          status.className = "status ok";
+          status.textContent = "Account created! Redirecting...";
+          setTimeout(() => window.location.href = "/dashboard", 800);
+        } else {
+          status.className = "status err";
+          status.textContent = json.message ?? JSON.stringify(json);
+        }
+      } catch (err) {
+        status.className = "status err";
+        status.textContent = `Error: ${err}`;
+      }
+    });
+  </script>
+</body>
+</html>

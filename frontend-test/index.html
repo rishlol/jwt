@@ -4,59 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Auth Test</title>
-  <style>
-    body {
-      font-family: sans-serif;
-      max-width: 400px;
-      margin: 60px auto;
-      padding: 0 16px;
-    }
-    h2 { margin-top: 40px; }
-    label { display: block; margin-top: 12px; }
-    input[type="text"], input[type="password"] {
-      width: 100%;
-      padding: 8px;
-      margin-top: 4px;
-      box-sizing: border-box;
-    }
-    button {
-      margin-top: 16px;
-      padding: 8px 20px;
-      cursor: pointer;
-    }
-    #register-status, #login-status {
-      margin-top: 12px;
-      font-size: 0.9em;
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <h1>Auth Test</h1>
+  <nav>
+    <a class="logo" href="/">&#128274; AuthTest</a>
+    <div class="nav-links">
+      <a class="nav-btn" href="/login">Login</a>
+      <a class="nav-btn primary" href="/register">Register</a>
+    </div>
+  </nav>
 
-  <h2>Register</h2>
-  <form id="register-form">
-    <label>Username
-      <input type="text" name="user" required />
-    </label>
-    <label>Password
-      <input type="password" name="pwd" required />
-    </label>
-    <button type="submit">Register</button>
-  </form>
-  <div id="register-status"></div>
-
-  <h2>Login</h2>
-  <form id="login-form">
-    <label>Username
-      <input type="text" name="user" required />
-    </label>
-    <label>Password
-      <input type="password" name="pwd" required />
-    </label>
-    <button type="submit">Login</button>
-  </form>
-  <div id="login-status"></div>
-
-  <script type="module" src="app.js"></script>
+  <section class="hero">
+    <h1>Secure by default.</h1>
+    <p>A test harness for JWT-based authentication. Register an account or log in to access protected data.</p>
+    <div class="hero-btns">
+      <a class="primary" href="/register">Get started</a>
+      <a class="ghost" href="/login">Login</a>
+    </div>
+  </section>
 </body>
 </html>

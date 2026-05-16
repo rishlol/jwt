@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard – AuthTest</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .dash-wrap {
+      max-width: 860px;
+      margin: 48px auto;
+      padding: 0 24px;
+    }
+
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .dash-header h1 { font-size: 1.6rem; font-weight: 700; }
+    .dash-header p  { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e3a2f;
+      color: var(--green);
+      border: 1px solid #2e5e48;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge::before {
+      content: '';
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    /* Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+
+    .data-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .data-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent);
+      opacity: 0.6;
+    }
+
+    .data-card.danger::after  { background: var(--red); }
+    .data-card.success::after { background: var(--green); }
+    .data-card.warn::after    { background: #e0a030; }
+
+    .data-card .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .data-card .value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      font-family: 'Courier New', monospace;
+    }
+
+    .data-card .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Token section */
+    .token-section {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .token-section h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .token-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.78rem;
+      color: #a78bfa;
+      word-break: break-all;
+      line-height: 1.6;
+    }
+
+    .no-token { color: var(--muted); font-style: italic; font-size: 0.85rem; }
+
+    /* Logout */
+    .btn-logout {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 18px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+    /* Section heading */
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 600;
+      margin: 28px 0 12px;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="logo" href="/">&#128274; AuthTest</a>
+    <div class="nav-links">
+      <button class="btn-logout" id="logout-btn">Logout</button>
+    </div>
+  </nav>
+
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <div>
+        <h1>Sensitive Data</h1>
+        <p>Classified information — authenticated access only.</p>
+      </div>
+      <span class="badge">Authenticated</span>
+    </div>
+
+    <p class="section-title">Personal Records</p>
+    <div class="grid">
+      <div class="data-card danger">
+        <div class="label">Social Security Number</div>
+        <div class="value">•••–••–4821</div>
+        <div class="sub">Encrypted at rest</div>
+      </div>
+      <div class="data-card">
+        <div class="label">Date of Birth</div>
+        <div class="value">1990-07-14</div>
+        <div class="sub">Age: 35</div>
+      </div>
+      <div class="data-card">
+        <div class="label">National ID</div>
+        <div class="value">ID-8843-92-X</div>
+        <div class="sub">Issued 2018</div>
+      </div>
+    </div>
+
+    <p class="section-title">Financial Records</p>
+    <div class="grid">
+      <div class="data-card success">
+        <div class="label">Account Balance</div>
+        <div class="value">$84,203.57</div>
+        <div class="sub">&#8593; 3.2% this month</div>
+      </div>
+      <div class="data-card warn">
+        <div class="label">Credit Card</div>
+        <div class="value">•••• •••• •••• 3974</div>
+        <div class="sub">Expires 08/27</div>
+      </div>
+      <div class="data-card">
+        <div class="label">Routing Number</div>
+        <div class="value">021000021</div>
+        <div class="sub">First National Bank</div>
+      </div>
+      <div class="data-card">
+        <div class="label">Credit Score</div>
+        <div class="value">762</div>
+        <div class="sub">Very Good</div>
+      </div>
+    </div>
+
+    <div class="token-section">
+      <h3>&#128273; JWT in storage</h3>
+      <div id="token-display"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    requireAuth();
+
+    const token = getToken();
+    const display = document.getElementById("token-display");
+    if (token) {
+      display.innerHTML = `<div class="token-box">${token}</div>`;
+    } else {
+      display.innerHTML = `<p class="no-token">No token stored — backend JWT not yet implemented.</p>`;
+    }
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      clearToken();
+      window.location.href = "/";
+    });
+  </script>
+</body>
+</html>

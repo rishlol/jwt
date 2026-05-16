@@ -1,34 +1,14 @@
-import { readFileSync } from "fs";
+import express from "express";
+import path from "path";
 
-const html = readFileSync(`${import.meta.dir}/index.html`);
-const appTs = readFileSync(`${import.meta.dir}/app.ts`, "utf8");
-const transpiler = new Bun.Transpiler({ loader: "ts" });
-const appJs = transpiler.transformSync(appTs);
+const app = express();
+const dir = import.meta.dir;
 
-Bun.serve({
-  port: 5173,
-  fetch(req) {
-    const url = new URL(req.url);
+app.use(express.static(dir));
 
-    if (url.pathname === "/" || url.pathname === "/index.html") {
-      return new Response(html, { headers: { "Content-Type": "text/html" } });
-    }
+app.get("/", (req, res) => res.sendFile(path.join(dir, "index.html")));
+app.get("/register", (req, res) => res.sendFile(path.join(dir, "register.html")));
+app.get("/login", (req, res) => res.sendFile(path.join(dir, "login.html")));
+app.get("/dashboard", (req, res) => res.sendFile(path.join(dir, "dashboard.html")));
 
-    if (url.pathname === "/app.js") {
-      return new Response(appJs, { headers: { "Content-Type": "application/javascript" } });
-    }
-
-    if (url.pathname.startsWith("/auth")) {
-      const backendUrl = `http://localhost:3000${url.pathname}`;
-      return fetch(backendUrl, {
-        method: req.method,
-        headers: req.headers,
-        body: req.method !== "GET" ? req.body : undefined,
-      });
-    }
-
-    return new Response("Not found", { status: 404 });
-  },
-});
-
-console.log("Frontend running at http://localhost:5173");
+app.listen(5173, () => console.log("Frontend running at http://localhost:5173"));

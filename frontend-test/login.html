@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login – AuthTest</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav>
+    <a class="logo" href="/">&#128274; AuthTest</a>
+    <div class="nav-links">
+      <a class="nav-btn" href="/login">Login</a>
+      <a class="nav-btn primary" href="/register">Register</a>
+    </div>
+  </nav>
+
+  <div class="auth-wrap">
+    <div class="card">
+      <h2>Welcome back</h2>
+      <form id="login-form">
+        <div class="field">
+          <label for="user">Username</label>
+          <input id="user" type="text" name="user" placeholder="johndoe" required />
+        </div>
+        <div class="field">
+          <label for="pwd">Password</label>
+          <input id="pwd" type="password" name="pwd" placeholder="••••••••" required />
+        </div>
+        <button class="btn-submit" type="submit">Login</button>
+      </form>
+      <div class="status" id="status"></div>
+      <div class="card-footer">
+        Don't have an account? <a href="/register">Register</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    redirectIfAuthed();
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("status");
+      status.className = "status";
+      status.textContent = "Signing in...";
+      try {
+        const json = await post("login", Object.fromEntries(new FormData(e.target)));
+        console.log("[login] response:", json);
+        if (json.status === 200) {
+          console.log("[login] success, token:", json.token);
+          if (json.token) setToken(json.token);
+          console.log("[login] localStorage after setToken:", localStorage.getItem("jwt"));
+          status.className = "status ok";
+          status.textContent = "Success! Redirecting...";
+          setTimeout(() => window.location.href = "/dashboard", 800);
+        } else {
+          status.className = "status err";
+          status.textContent = json.message ?? "Invalid credentials.";
+        }
+      } catch (err) {
+        status.className = "status err";
+        status.textContent = `Error: ${err}`;
+      }
+    });
+  </script>
+</body>
+</html>

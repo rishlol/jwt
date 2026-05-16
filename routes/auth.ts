@@ -9,19 +9,6 @@ const auth = express.Router();
 const SECRET = Uint8Array.from(Buffer.from(ENV.SECRET!, "base64"));
 const salt_factor = 12;
 
-/* curl localhost:3000/auth -d '{"user": "test", "pwd": "testpass"}' -H "Content-Type: application/json" */
-auth.post("/", (req, res) => {
-    console.log(req.body);
-    res.json({ "message": "Auth working..." });
-});
-
-auth.get("/getall", (req, res) => {
-    const stmt: Statement = db.database.query("SELECT * FROM users;");
-    const db_res = stmt.all();
-    res.json({ "status": 200, "res": db_res });
-});
-
-/* curl localhost:3000/auth/test -d '{"user": "test", "pwd": "testpass"}' -H "Content-Type: application/json" */
 auth.post("/register", (req, res) => {
     const user: string = req.body.user ?? "null";
     const pwd: string = req.body.pwd ?? "null";
